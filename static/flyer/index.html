@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>紀錄｜小樹洞</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d2430;--mute:#6b7280;--line:#e5e1d8;--accent:#c2410c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 16px 48px}
+h1{font-size:1.4rem;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 20px;font-size:.9rem}
+form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:360px}
+label{display:block;font-size:.9rem;margin:10px 0 4px}
+input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}
+button{margin-top:16px;width:100%;padding:10px;border:0;border-radius:8px;background:var(--ink);color:#fff;font:inherit;cursor:pointer}
+button:disabled{opacity:.6}
+.err{color:#b91c1c;font-size:.9rem;min-height:1.4em;margin-top:8px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:.95rem}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#faf8f3;font-weight:600;white-space:nowrap}
+td.d{white-space:nowrap}
+tr.past td{color:var(--mute)}
+.note{color:var(--mute);font-size:.85rem}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.link{background:none;color:var(--mute);width:auto;margin:0;padding:0;text-decoration:underline;font-size:.85rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<section id="login">
+  <h1>紀錄</h1>
+  <p class="sub">請登入後查看。</p>
+  <form id="f" autocomplete="on">
+    <label for="u">帳號</label>
+    <input id="u" name="username" autocomplete="username" required>
+    <label for="p">密碼</label>
+    <input id="p" name="password" type="password" autocomplete="current-password" required>
+    <button id="b" type="submit">登入</button>
+    <div class="err" id="e"></div>
+  </form>
+</section>
+<section id="list" hidden>
+  <div class="top"><h1>紀錄</h1><button class="link" id="out" type="button">登出</button></div>
+  <p class="sub" id="upd"></p>
+  <table>
+    <thead><tr><th>姓名</th><th>日期</th><th>地點</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</section>
+</main>
+<script>
+const DATA = {"i":250000,"s":"OiyQtU2bnGpqBT53Wddzuw==","v":"YuxWzGxlO3A7NhqR","c":"VIoT3tkUwm1plH179kIytxqTKMj/a68i+AdEjqNKbkipDxPhZxirbIUyTJHgApUmWgYj+dzn5NRsvk10g+TQpNcwLMrvcfVO9z5oo0LJZSNlZTbYsEZLMhX/rzGDx3uHMrOTgMTvl7RZLf0znfyGHQk8vZ/l8TApnLAnm/M+KTY0qjYiGzjJjx050c6Y2nwKk7LksdiSVBR1JOf10TXCn6U="};
+const $ = id => document.getElementById(id);
+const store = { get(k) { try { return sessionStorage.getItem(k); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch {} }, del(k) { try { sessionStorage.removeItem(k); } catch {} } };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = d => { const [y, m, dd] = d.split('-'); return `${y}/${+m}/${+dd}`; };
+const range = (a, b) => !b || a === b ? fmt(a) : (a.slice(0, 4) === b.slice(0, 4) ? `${fmt(a)}–${+b.slice(5, 7)}/${+b.slice(8)}` : `${fmt(a)}–${fmt(b)}`);
+
+async function unlock(cred) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(cred), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: unb64(DATA.s), iterations: DATA.i, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(DATA.v) }, key, unb64(DATA.c));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+function show(data) {
+  const today = new Date().toISOString().slice(0, 10);
+  $('upd').textContent = `更新：${fmt(data.updated)}・共 ${data.records.length} 筆`;
+  $('rows').innerHTML = data.records.map(r => `<tr class="${(r.end || r.start) < today ? 'past' : ''}"><td>${esc(r.name)}${r.note ? `<div class="note">${esc(r.note)}</div>` : ''}</td><td class="d">${esc(range(r.start, r.end))}</td><td>${esc(r.place)}</td></tr>`).join('');
+  $('login').hidden = true; $('list').hidden = false;
+}
+
+$('f').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  $('b').disabled = true; $('e').textContent = '';
+  if (!window.crypto?.subtle) { $('e').textContent = '這個瀏覽器不支援，請用 https 網址開啟'; $('b').disabled = false; return; }
+  const cred = `${$('u').value.trim()}:${$('p').value}`;
+  try { show(await unlock(cred)); store.set('flyer', cred); }
+  catch { $('e').textContent = '帳號或密碼不對'; }
+  $('b').disabled = false;
+});
+$('out').addEventListener('click', () => { store.del('flyer'); location.reload(); });
+const saved = store.get('flyer');
+if (saved) unlock(saved).then(show).catch(() => store.del('flyer'));
+</script>
+</body>
+</html>
