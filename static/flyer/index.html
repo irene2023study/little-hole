@@ -24,6 +24,7 @@ th{background:#faf8f3;font-weight:600;white-space:nowrap}
 td.d{white-space:nowrap}
 tr.past td{color:var(--mute)}
 .note{color:var(--mute);font-size:.85rem}
+.tag{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:999px;padding:0 8px;font-size:.78rem;margin-right:6px}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .link{background:none;color:var(--mute);width:auto;margin:0;padding:0;text-decoration:underline;font-size:.85rem}
 [hidden]{display:none!important}
@@ -53,7 +54,7 @@ tr.past td{color:var(--mute)}
 </section>
 </main>
 <script>
-const DATA = {"i":250000,"s":"OiyQtU2bnGpqBT53Wddzuw==","v":"YuxWzGxlO3A7NhqR","c":"VIoT3tkUwm1plH179kIytxqTKMj/a68i+AdEjqNKbkipDxPhZxirbIUyTJHgApUmWgYj+dzn5NRsvk10g+TQpNcwLMrvcfVO9z5oo0LJZSNlZTbYsEZLMhX/rzGDx3uHMrOTgMTvl7RZLf0znfyGHQk8vZ/l8TApnLAnm/M+KTY0qjYiGzjJjx050c6Y2nwKk7LksdiSVBR1JOf10TXCn6U="};
+const DATA = {"i":250000,"s":"8x1YzOjd8t5HQsFnXkoJLA==","v":"JBpJXZRxMmfWb8ny","c":"TOKcD9lBuY2TcZJlKO4GJdPxtNWmNAyxLNKZdOtwviu/D+8+SxQiyAKcwCbJVzi8JmCE0+O2rjavpkMxUTd5+vK5yQO3WhdLgCfJpBK1yl7FKR1FI76gt3iP0P1ws4VsrNDUhh1NFMSyeAK+J7Vlffs1rXQqq3kKB8pIpO2LdU/kBk0+TLFN31QIQkhpIxjlkzoHMMmM39TlwO+DSjQY6tOw9VOgRbViC4WKkPT5p2+U2aMw7a4d12wP8vNLI61BxjERkhU96mMdilWUw+fi2cPzgdnNJuYsiNIKkD1AWlLl64CrQw8xZbnH+/7Y2j5z1CMFHonvUhSsofXM/NjQ8C3w0hYbWFeffS4lcfkkhClBEcucLVGb7Wam5T9F/6cWcP8X4joGiW8Gwea6INoSJG7o1tn6RLu3pQ+sGWslr7qFdNF/5q8LRONPFIWu9N7XuBV2MQb38F1+wxJp+ePuA9N894rlyx7w1tvYAM+OW+GVLRNilIKR0minY8WpMewhXT5bGj6e2udyDhKzYPJBwwyXeEFfRM0jpJ3fwwCVSoQWWRsAAb9fi9O+1578T3zF+reu04STxy/tVJxyTaJ8CMwwTaLci8djMADqcfiseJkrS3YJj+iqM6Q1y7UzHe4U2rukdBwGDIB0XRBfWIf/1dYJ6dmkqPYhvIREI3B8z6yktf5b3tlvQQKutGxqaObWghY66gKeJ11FPB0CgdJlJ4LRPd8kI8ycSuLWGAhc5q1ps6Isfx9UXYbsadHMrlqNEBcfhu0jrfUQDERtNPG1ZezpUZTw0ZAK/15fdUw8Uq8dTx+U8MrsESObiGvSZ0y63htYfXljK7eIRCvMuP0Sv7J2Pz0Gf8foSb/ArAsQIYyJGIKYP7ooiLvbJPmzJ+Up5QyE5EC7ISyEAX8TvU9oI+dXXYyIwklBmsElCLuWiLXICKsFOYVC0Z6mZeU69s6Ca6YGKSmTD/LZ+j47v+7PtslwSuuJlx7tdNIHycms1HwCqVKSqCQZC6OLGe7SxMFQyU779z6qZqAo8IvjHU8LPi+S0v1nBMzzy4IPouk+PXkKgBw="};
 const $ = id => document.getElementById(id);
 const store = { get(k) { try { return sessionStorage.getItem(k); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch {} }, del(k) { try { sessionStorage.removeItem(k); } catch {} } };
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -71,7 +72,7 @@ async function unlock(cred) {
 function show(data) {
   const today = new Date().toISOString().slice(0, 10);
   $('upd').textContent = `更新：${fmt(data.updated)}・共 ${data.records.length} 筆`;
-  $('rows').innerHTML = data.records.map(r => `<tr class="${(r.end || r.start) < today ? 'past' : ''}"><td>${esc(r.name)}${r.note ? `<div class="note">${esc(r.note)}</div>` : ''}</td><td class="d">${esc(range(r.start, r.end))}</td><td>${esc(r.place)}</td></tr>`).join('');
+  $('rows').innerHTML = data.records.map(r => `<tr class="${(r.end || r.start) < today ? 'past' : ''}"><td>${esc(r.name)}</td><td class="d">${esc(range(r.start, r.end))}</td><td>${r.trip ? `<span class="tag">${esc(r.trip)}</span>` : ''}${esc(r.place)}${r.note ? `<div class="note">${esc(r.note)}</div>` : ''}</td></tr>`).join('');
   $('login').hidden = true; $('list').hidden = false;
 }
 
